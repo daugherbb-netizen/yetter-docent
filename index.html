@@ -6,21 +6,22 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#FAF7F2">
 <title>옛터민속박물관 도슨트</title>
-<meta name="description" content="옛터아트홀 · 대감집 · 제2전시실 전시 해설 및 음성 가이드">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="옛터민속박물관">
-<meta property="og:title" content="옛터민속박물관 도슨트">
-<meta property="og:description" content="옛터아트홀 · 대감집 · 제2전시실 전시 해설 및 음성 가이드">
-<meta property="og:url" content="https://daugherbb-netizen.github.io/yetter-docent/">
-<meta property="og:image" content="https://daugherbb-netizen.github.io/yetter-docent/og-logo.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="옛터민속박물관 도슨트">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="옛터민속박물관 도슨트">
-<meta name="twitter:description" content="옛터아트홀 · 대감집 · 제2전시실 전시 해설 및 음성 가이드">
-<meta name="twitter:image" content="https://daugherbb-netizen.github.io/yetter-docent/og-logo.png">
-<link rel="icon" type="image/png" href="og-logo.png">
+  <meta name="description" content="옛터아트홀 · 대감집 · 제2전시실 전시 해설 및 음성 가이드">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="옛터민속박물관">
+  <meta property="og:title" content="옛터민속박물관 도슨트">
+  <meta property="og:description" content="옛터아트홀 · 대감집 · 제2전시실 전시 해설 및 음성 가이드">
+  <meta property="og:url" content="https://daugherbb-netizen.github.io/yetter-docent/">
+  <meta property="og:image" content="https://daugherbb-netizen.github.io/yetter-docent/og-logo.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="옛터민속박물관 도슨트 로고">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="옛터민속박물관 도슨트">
+  <meta name="twitter:description" content="옛터아트홀 · 대감집 · 제2전시실 전시 해설 및 음성 가이드">
+  <meta name="twitter:image" content="https://daugherbb-netizen.github.io/yetter-docent/og-logo.png">
+  <link rel="icon" type="image/png" href="og-logo.png">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700;800&display=swap">
@@ -2270,9 +2271,17 @@ body.fs-xl .cue-btn{align-self:stretch}
     $('#pagerPrev').setAttribute('aria-label', '이전 항목 ' + noBeon(prev) + ' ' + prev.title);
     $('#pagerNext').setAttribute('aria-label', '다음 항목 ' + noBeon(next) + ' ' + next.title);
 
-    /* 열기 */
+    /* 열기 + 브라우저/모바일 뒤로가기 히스토리 */
+    var wasOpen = detail.classList.contains('open');
     detailScroll.scrollTop = 0;
     detail.classList.add('open');
+    try {
+      if(!wasOpen){
+        history.pushState({yetter:'detail', id:arc.id}, '', '#item-' + arc.id);
+      } else if(history.state && history.state.yetter === 'detail'){
+        history.replaceState({yetter:'detail', id:arc.id}, '', '#item-' + arc.id);
+      }
+    } catch(err){}
     detail.setAttribute('aria-hidden', 'false');
     document.body.classList.add('no-scroll');
     window.setTimeout(function(){
@@ -2280,9 +2289,9 @@ body.fs-xl .cue-btn{align-self:stretch}
     }, 80);
   }
 
-  function closeDetail(){
+  function closeDetail(fromPop){
     audio.pause();
-    if(lbOpen) closeLightbox();
+    if(lbOpen) closeLightbox(true);
     detail.classList.remove('open');
     detail.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('no-scroll');
@@ -2290,9 +2299,25 @@ body.fs-xl .cue-btn{align-self:stretch}
       try { lastTrigger.focus({preventScroll:true}); } catch(err){ lastTrigger.focus(); }
     }
     current = null;
+    if(!fromPop){
+      try {
+        if(history.state && history.state.yetter === 'detail'){
+          history.back();
+        }
+      } catch(err){}
+    }
   }
 
-  backBtn.addEventListener('click', closeDetail);
+  backBtn.addEventListener('click', function(){ closeDetail(false); });
+  window.addEventListener('popstate', function(){
+    if(lbOpen){
+      closeLightbox(true);
+      return;
+    }
+    if(detail.classList.contains('open')){
+      closeDetail(true);
+    }
+  });
   document.addEventListener('keydown', function(e){
     if(e.key !== 'Escape') return;
     if(lbOpen){ closeLightbox(); return; }
@@ -2446,15 +2471,19 @@ body.fs-xl .cue-btn{align-self:stretch}
     zs.fitW = 0; zs.fitH = 0;
     lbResetZoom(false);
     lastTap.t = 0;
+    var wasLbOpen = lbOpen;
     lb.hidden = false;
     lb.setAttribute('aria-hidden', 'false');
     lbOpen = true;
+    if(!wasLbOpen){
+      try { history.pushState({yetter:'lb'}, '', '#zoom'); } catch(err){}
+    }
     void lb.offsetWidth;
     lb.classList.add('open');
     if(lbImg.complete && lbImg.naturalWidth) lbMeasure();
     try { lbClose.focus({preventScroll:true}); } catch(err){ lbClose.focus(); }
   }
-  function closeLightbox(){
+  function closeLightbox(fromPop){
     if(!lbOpen) return;
     lbOpen = false;
     pointers = {}; drag.active = false; drag.moved = false; pinch.active = false;
@@ -2465,6 +2494,13 @@ body.fs-xl .cue-btn{align-self:stretch}
     lbImg.removeAttribute('src');
     if(detail.classList.contains('open') && !dZoomBtn.hidden){
       try { dZoomBtn.focus({preventScroll:true}); } catch(err){ dZoomBtn.focus(); }
+    }
+    if(!fromPop){
+      try {
+        if(history.state && history.state.yetter === 'lb'){
+          history.back();
+        }
+      } catch(err){}
     }
   }
   function lbPtrs(){
