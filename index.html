@@ -963,9 +963,10 @@ body.fs-xl .cue-btn{align-self:stretch}
   transform-origin:center center;
   will-change:transform;
   -webkit-user-drag:none;user-select:none;
-  background:#0f0d0b;
+  background:transparent;
   box-shadow:0 12px 40px rgba(0,0,0,.55);
 }
+.lb-img.alpha{box-shadow:none}
 .lb-stage.anim .lb-img{transition:transform .18s cubic-bezier(.22,.8,.24,1)}
 .lb-bottom{
   flex:none;
@@ -1423,7 +1424,7 @@ body.fs-xl .cue-btn{align-self:stretch}
 (function(){
   'use strict';
 
-  /* ============ 데이터 (v3: 옹기수장고 · 옛터아트홀 · 대감집 · 제2전시실) ============ */
+  /* ============ 데이터 (v4: 성혈석 · 옹기수장고 · 옛터아트홀 · 대감집 · 제2전시실 토기수장고) ============ */
     var IMG = Object.assign({}, window.IMG_ARTHALL || {}, window.IMG_DAEGAM || {}, window.IMG_HALL2 || {}, window.IMG_ONGGI || {});
   var YD = window.YETTER_DATA || {};
   var HALL_META = YD.hallMeta || {};
@@ -1495,7 +1496,7 @@ body.fs-xl .cue-btn{align-self:stretch}
     return (h || hall) === 'daegam' ? '코스' : '점';
   }
   function zoneUnit(z){
-    return (z && z.id === 'onggi') ? '테마' : hallUnit();
+    return (z && (z.id === 'onggi' || z.id === 'togi')) ? '테마' : hallUnit();
   }
   function cardHtml(a){
     var media = a.imgS
@@ -1528,7 +1529,7 @@ body.fs-xl .cue-btn{align-self:stretch}
     return '<section class="zone-group" data-zone-group="' + z.id + '" aria-labelledby="zg-' + z.id + '">' +
       '<header class="zone-head">' +
         '<div class="zone-head-text">' +
-          '<p class="zone-kicker">' + esc(range) + (stars ? ' · ★ 추천 ' + stars + unit : '') + '</p>' +
+          '<p class="zone-kicker">' + esc(range + (stars ? (range ? ' · ' : '') + '★ 추천 ' + stars + unit : '')) + '</p>' +
           '<h2 class="zone-title" id="zg-' + z.id + '">' + esc(z.short || z.name) + '</h2>' +
           '<p class="zone-sub">' + esc(sub) + '</p>' +
         '</div>' +
@@ -1550,7 +1551,7 @@ body.fs-xl .cue-btn{align-self:stretch}
     var label = '';
     for(var i = 0; i < ZONE_FILTERS.length; i++){ if(ZONE_FILTERS[i].id === zoneFilter) label = ZONE_FILTERS[i].label; }
     var unit = (zoneFilter !== 'all' && zoneById[zoneFilter]) ? zoneUnit(zoneById[zoneFilter]) : hallUnit();
-    var orderNote = (hall === 'art' && zoneFilter === 'all') ? '옹기수장고 테마 → 작품 01~44 순서' : '번호 순서대로 보시면 됩니다';
+    var orderNote = (zoneFilter === 'all' && HALL_META[hall] && HALL_META[hall].orderNote) ? HALL_META[hall].orderNote : '번호 순서대로 보시면 됩니다';
     $('#guideFoot').textContent = orderNote + ' · ' +
       (zoneFilter === 'all' ? ('총 ' + DATA[hall].length + unit) : (label + ' ' + shown.length + unit)) +
       ' · ★ 추천 ' + starShown + unit;
@@ -1616,7 +1617,7 @@ body.fs-xl .cue-btn{align-self:stretch}
 
   function buildSearchChips(){
     var box = $('#searchChips');
-    var kws = ['옹기', '초병', '오래된 약속', '낙지잡이단지', '난초', '서예', '향원', '사서루', '떡살', '청자', '백자'];
+    var kws = ['옹기', '소줏고리', '성혈석', '오래된 약속', '향원', '옹관', '집어등', '떡살', '청자', '백자'];
     box.innerHTML = kws.map(function(k){
       return '<button class="chip" type="button" data-q="' + k + '">' + k + '</button>';
     }).join('');
@@ -1792,6 +1793,10 @@ body.fs-xl .cue-btn{align-self:stretch}
   var current = null;
   var mode = 'general';
   var lastTrigger = null;
+  /* v4: 전시실별 오디오 스프라이트 — 항목마다 a0(시작)·a1(끝) 초 구간만 재생 */
+  var curA0 = 0, curA1 = 0, curSrc = '';
+  var pendingSeek = null;
+  function curLen(){ return Math.max(0, curA1 - curA0); }
 
   function fmtTime(s){
     if(!isFinite(s) || s < 0) s = 0;
@@ -1817,31 +1822,44 @@ body.fs-xl .cue-btn{align-self:stretch}
   }
 
   audio.addEventListener('loadedmetadata', function(){
-    if(isFinite(audio.duration) && audio.duration > 0){
-      tDur.textContent = fmtTime(audio.duration);
-      dDurLabel.textContent = '약 ' + Math.round(audio.duration) + '초';
+    if(pendingSeek !== null){
+      var t0 = pendingSeek;
+      pendingSeek = null;
+      try { audio.currentTime = t0; } catch(err){}
     }
   });
   audio.addEventListener('timeupdate', function(){
     if(!current) return;
-    tCur.textContent = fmtTime(audio.currentTime);
-    var d = audio.duration;
-    if(isFinite(d) && d > 0) setSeekPct(audio.currentTime / d * 100);
+    var len = curLen();
+    if(len <= 0) return;
+    var rel = audio.currentTime - curA0;
+    if(rel < 0) rel = 0;
+    if(rel > len) rel = len;
+    tCur.textContent = fmtTime(rel);
+    setSeekPct(rel / len * 100);
+    if(rel >= len - 0.04 && !audio.paused){
+      audio.pause();
+      try { audio.currentTime = curA1; } catch(err){}
+      setSeekPct(100);
+      tCur.textContent = fmtTime(len);
+    }
   });
   audio.addEventListener('play', function(){ setPlaying(true); });
   audio.addEventListener('pause', function(){ setPlaying(false); });
   audio.addEventListener('ended', function(){
     setPlaying(false);
     setSeekPct(100);
-    if(isFinite(audio.duration)) tCur.textContent = fmtTime(audio.duration);
+    tCur.textContent = fmtTime(curLen());
   });
   audio.addEventListener('error', function(){ playerNote.hidden = false; setPlaying(false); });
 
   playBtn.addEventListener('click', function(){
     if(!current) return;
     if(audio.paused){
-      if(audio.ended || (isFinite(audio.duration) && audio.duration > 0 && audio.currentTime >= audio.duration - 0.05)){
-        audio.currentTime = 0;
+      var len = curLen();
+      if(audio.ended || len <= 0 || audio.currentTime < curA0 - 0.05 || audio.currentTime >= curA1 - 0.05){
+        if(audio.readyState >= 1){ try { audio.currentTime = curA0; } catch(err){} }
+        else { pendingSeek = curA0; }
       }
       playerNote.hidden = true;
       audio.playbackRate = speed;
@@ -1852,10 +1870,13 @@ body.fs-xl .cue-btn{align-self:stretch}
     }
   });
   seek.addEventListener('input', function(){
-    if(!isFinite(audio.duration) || audio.duration <= 0) return;
+    var len = curLen();
+    if(len <= 0) return;
     var val = parseFloat(seek.value);
-    audio.currentTime = val / 100 * audio.duration;
-    tCur.textContent = fmtTime(audio.currentTime);
+    var target = curA0 + val / 100 * len;
+    if(audio.readyState >= 1){ try { audio.currentTime = target; } catch(err){} }
+    else { pendingSeek = target; }
+    tCur.textContent = fmtTime(val / 100 * len);
     seek.style.setProperty('--pct', val.toFixed(2) + '%');
   });
   speedBtn.addEventListener('click', function(){
@@ -1910,7 +1931,7 @@ body.fs-xl .cue-btn{align-self:stretch}
     },
     {
       k: ['옛터아트홀 소개', '아트홀 소개', '아트홀은', '아트홀이란', '갤러리 소개', '갤러리란'],
-      a: function(){ return '옛터아트홀은 조선시대부터 근현대까지의 서예와 그림을 모은 갤러리예요. 입구에 들어서면 맨 먼저 오픈형 옹기수장고가 있고, 관장님 말씀 「오래된 약속」과 옹기 43점이 일곱 테마로 진열되어 있어요. 그다음 1홀은 01번 김돈희 글씨부터 17번 송성용 전서까지, 2홀은 18번 이응노부터 34번 손재형 「정관만물」과 41번 「기취여란」까지, 이어서 복도에 35번 「만오당」부터 39번 디오라마 「향원」, 44번 한지 고무신 「내가 걸어온 길」, 문 밖 통로에 40번 오징어잡이 배가 있어요. 옹기수장고 테마에서 시작해 번호 순서대로 보시면 돼요.'; }
+      a: function(){ return '옛터아트홀은 조선시대부터 근현대까지의 서예와 그림을 모은 갤러리예요. 문을 열고 들어서면 맨 먼저 입구의 성혈석과 오픈형 옹기수장고가 있고, 관장님 말씀 「오래된 약속」과 100점이 넘는 옹기가 테마별로 진열되어 있어요. 그다음 1홀은 01번 김돈희 글씨부터 17번 송성용 전서까지, 2홀은 18번 이응노부터 34번 손재형 「정관만물」과 41번 「기취여란」까지, 이어서 복도에 35번 「만오당」부터 39번 디오라마 「향원」, 44번 한지 고무신 「내가 걸어온 길」, 문 밖 통로에 40번 오징어잡이 배가 있어요. 성혈석에서 시작해 옹기수장고 테마, 번호 순서대로 보시면 돼요.'; }
     },
     {
       k: ['대감집 소개', '대감집은', '대감집이', '한옥 재현', '한옥재현'],
@@ -1918,11 +1939,11 @@ body.fs-xl .cue-btn{align-self:stretch}
     },
     {
       k: ['제2전시실 소개', '제2전시실은', '제2전시실이', '제2전시실 어디', '2전시실'],
-      a: function(){ return '제2전시실은 옛터아트홀 복도 끝 문을 열고 나가 오징어잡이 배가 있는 문 밖 통로를 지나, 다음 문을 열면 나오는 두 번째 전시실이에요. 문방사우, 떡살, 고려청자·분청사기·백자 순으로 14개 항목이 있어요. 화면 위쪽의 제2전시실 버튼을 누르면 바로 보실 수 있어요.'; }
+      a: function(){ return '제2전시실은 옛터아트홀 복도 끝 문을 열고 나가 오징어잡이 배가 있는 문 밖 통로를 지나, 다음 문을 열면 나오는 두 번째 전시실이에요. 들어서면 맨 먼저 오픈형 토기수장고가 있고, 이어서 문방사우, 떡살, 고려청자·분청사기·백자가 놓여 있어요. 토기수장고 테마 13개와 쇼케이스 14개, 모두 27개 항목이 있어요. 화면 위쪽의 제2전시실 버튼을 누르면 바로 보실 수 있어요.'; }
     },
     {
       k: ['옹기수장고 소개', '옹기수장고는', '옹기 수장고', '수장고 소개', '수장고는', '오픈형 옹기수장고', '옹기 소개', '옹기란', '옹기들이', '옹기 유물'],
-      a: function(){ return '옛터아트홀에 들어서면 맨 먼저 나오는 오픈형 옹기수장고에는 옹기 43점이 있어요. 관장님 말씀 「오래된 약속」 편지와 함께 살림 그릇, 초병, 술·간장을 담던 병, 약탕기와 소주독, 낙지잡이단지와 옹기 굴뚝, 젓조쟁이를 일곱 테마로 나누어 소개합니다. 화면 위쪽의 옹기수장고 구역을 누르면 바로 보실 수 있어요.'; }
+      a: function(){ return '옛터아트홀에 들어서면 맨 먼저 나오는 오픈형 옹기수장고에는 옹기가 100점이 넘게 있어요. 관장님 말씀 「오래된 약속」 편지와 함께 수장고 전경, 살림 그릇, 초병, 술·간장을 담던 병, 약탕기와 소주독, 낙지잡이단지와 옹기 굴뚝, 젓조쟁이, 소줏고리와 옹기 장군을 테마로 나누어 소개합니다. 화면 위쪽의 옹기수장고 구역을 누르면 바로 보실 수 있어요.'; }
     },
     {
       k: ['별표', '추천 작품', '꼭 봐야', '하이라이트', '주요 작품', '먼저 봐', '추천해'],
@@ -2203,13 +2224,22 @@ body.fs-xl .cue-btn{align-self:stretch}
     current = arc;
     if(trigger) lastTrigger = trigger;
 
-    /* 오디오 초기화 */
+    /* 오디오 초기화 (v4: 스프라이트 구간 재생) */
     audio.pause();
     playerNote.hidden = true;
     setPlaying(false);
-    audio.src = arc.audio;
+    curA0 = arc.a0 || 0;
+    curA1 = (arc.a1 != null) ? arc.a1 : (curA0 + (arc.sec || 0));
+    if(curSrc !== arc.audio){
+      curSrc = arc.audio;
+      audio.src = arc.audio;
+      audio.load();
+      pendingSeek = curA0;
+    } else {
+      pendingSeek = curA0;
+      if(audio.readyState >= 1){ try { audio.currentTime = curA0; } catch(err){} }
+    }
     audio.playbackRate = speed;
-    audio.load();
     setSeekPct(0);
     tCur.textContent = '0:00';
     tDur.textContent = arc.dur;
@@ -2245,7 +2275,8 @@ body.fs-xl .cue-btn{align-self:stretch}
     var list = DATA[arc.hall];
     var idx = list.indexOf(arc);
     var sameKind = list.filter(function(x){ return /^[0-9]/.test(x.no) === /^[0-9]/.test(arc.no); });
-    $('#dCount').textContent = arc.no + ' / ' + ('0' + sameKind.length).slice(-2);
+    var countN = /^[0-9]/.test(arc.no) ? sameKind.length : list.filter(function(x){ return x.zone === arc.zone; }).length;
+    $('#dCount').textContent = arc.no + ' / ' + ('0' + countN).slice(-2);
 
     $('#dGeneral').innerHTML = arc.general.map(function(p){ return '<p>' + esc(p) + '</p>'; }).join('') + relicBoxHtml(arc);
     $('#dEasy').innerHTML = arc.easy.map(function(p){ return '<p>' + esc(p) + '</p>'; }).join('');
@@ -2464,6 +2495,7 @@ body.fs-xl .cue-btn{align-self:stretch}
     var i = (typeof imgIdx === 'number') ? imgIdx : galIdx;
     if(i < 0 || i >= arc.img_keys.length) i = 0;
     lbImg.src = IMG[arc.img_keys[i]];
+    if(lbImg.classList){ lbImg.classList.toggle('alpha', !!arc.alpha); }
     var caps = arc.img_caps || [];
     lbImg.alt = caps[i] ? (arc.title + ' — ' + caps[i]) : (arc.alt || (arc.title + ' 그림'));
     var hl = (HALL_META[arc.hall] || {}).label || '';
