@@ -6,11 +6,11 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#FAF7F2">
 <title>옛터민속박물관 도슨트</title>
-  <meta name="description" content="옛터아트홀 · 대감집 · 제2전시실 전시 해설 및 음성 가이드">
+  <meta name="description" content="옛터아트홀 · 조선 전통 한옥 · 제2전시실 전시 해설 및 음성 가이드">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="옛터민속박물관">
   <meta property="og:title" content="옛터민속박물관 도슨트">
-  <meta property="og:description" content="옛터아트홀 · 대감집 · 제2전시실 전시 해설 및 음성 가이드">
+  <meta property="og:description" content="옛터아트홀 · 조선 전통 한옥 · 제2전시실 전시 해설 및 음성 가이드">
   <meta property="og:url" content="https://daugherbb-netizen.github.io/yetter-docent/">
   <meta property="og:image" content="https://daugherbb-netizen.github.io/yetter-docent/og-logo.png">
   <meta property="og:image:width" content="1200">
@@ -18,7 +18,7 @@
   <meta property="og:image:alt" content="옛터민속박물관 도슨트 로고">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="옛터민속박물관 도슨트">
-  <meta name="twitter:description" content="옛터아트홀 · 대감집 · 제2전시실 전시 해설 및 음성 가이드">
+  <meta name="twitter:description" content="옛터아트홀 · 조선 전통 한옥 · 제2전시실 전시 해설 및 음성 가이드">
   <meta name="twitter:image" content="https://daugherbb-netizen.github.io/yetter-docent/og-logo.png">
   <link rel="icon" type="image/png" href="og-logo.png">
 
@@ -122,6 +122,8 @@ img{max-width:100%}
   white-space:nowrap;
 }
 .brand-sub{display:block;font-size:11.5px;color:var(--text-3);margin-top:1px;line-height:1.3;white-space:nowrap;letter-spacing:.01em}
+/* 좁은 화면에서는 브랜드 부제(전시실 목록)를 숨김 — 바로 아래 공간 선택 버튼과 겹치지 않고 이름이 잘리지 않게 */
+@media (max-width:480px){.brand-sub{display:none}}
 
 /* ---------- 전시실 전환 + 글자 크기 (두 줄, 얇게) ---------- */
 .controls{
@@ -139,7 +141,7 @@ img{max-width:100%}
   border-radius:14px;
 }
 .hall-btn{
-  flex:1;min-width:0;min-height:var(--tap);
+  flex:1 1 auto;min-width:0;min-height:var(--tap);
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
   padding:5px 8px;border-radius:10px;
   border:1px solid transparent;background:transparent;
@@ -792,74 +794,6 @@ body.fs-xl .cue-btn{align-self:stretch}
   box-shadow:var(--shadow-1);
 }
 
-/* AI 도슨트 */
-.ask{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
-.sec-title{
-  display:flex;align-items:center;gap:8px;
-  font-family:var(--font-display);
-  font-size:calc(20px * var(--fs));font-weight:800;line-height:1.35;letter-spacing:-.01em;
-  margin:0 0 5px;color:var(--ink);
-}
-.sec-title svg{width:21px;height:21px;flex:none;color:var(--gold-ink)}
-.sec-sub{font-size:calc(14px * var(--fs));line-height:1.6;color:var(--text-3);margin:0 0 13px;word-break:keep-all}
-.chat{display:flex;flex-direction:column;gap:9px;margin-bottom:13px}
-.msg{
-  max-width:93%;
-  padding:11px 14px;
-  font-size:calc(15.5px * var(--fs));line-height:1.68;
-  word-break:keep-all;
-  animation:msgIn .22s ease both;
-}
-@keyframes msgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.msg-docent{
-  align-self:flex-start;
-  background:var(--surface);border:1px solid var(--line);
-  border-radius:4px 14px 14px 14px;color:var(--ink);
-  box-shadow:0 2px 8px rgba(29,34,43,.05);
-}
-.msg-user{
-  align-self:flex-end;
-  background:var(--navy);color:#FAF7F2;
-  border-radius:14px 4px 14px 14px;font-weight:600;
-}
-.msg-who{
-  display:block;
-  font-size:calc(12.5px * var(--fs));font-weight:700;letter-spacing:.01em;
-  color:var(--gold-ink);margin-bottom:3px;line-height:1.4;
-}
-.jump-btn{
-  display:inline-flex;align-items:center;gap:5px;
-  min-height:var(--tap);margin-top:8px;padding:6px 13px;
-  border:1px solid var(--gold);border-radius:999px;background:var(--surface);
-  color:var(--gold-ink);font:inherit;font-size:calc(14px * var(--fs));font-weight:700;line-height:1.35;
-  cursor:pointer;text-align:left;word-break:keep-all;
-  transition:background .14s ease;
-}
-.jump-btn svg{width:16px;height:16px;flex:none}
-.jump-btn:active{background:var(--surface-2)}
-.jump-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.ask-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:13px}
-.ask-form{display:flex;align-items:center;gap:8px}
-.ask-input{
-  flex:1;min-width:0;height:50px;
-  padding:0 14px;
-  border:1px solid var(--line-2);border-radius:12px;
-  background:var(--surface);color:var(--ink);
-  font:inherit;font-size:calc(16px * var(--fs));outline:none;
-  -webkit-appearance:none;appearance:none;
-}
-.ask-input::placeholder{color:var(--text-3);opacity:1}
-.ask-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(158,123,71,.18)}
-.send-btn{
-  width:50px;height:50px;flex:none;
-  display:grid;place-items:center;
-  border:0;border-radius:12px;background:var(--navy);color:#FAF7F2;
-  cursor:pointer;transition:transform .12s ease, background .15s ease;
-}
-.send-btn svg{width:22px;height:22px}
-.send-btn:active{transform:scale(.94);background:var(--navy-2)}
-.send-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-
 /* 이전·다음 작품 */
 .pager{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:26px}
 .pager-btn{
@@ -1007,14 +941,18 @@ body.fs-xl .cue-btn{align-self:stretch}
 /* 글자를 키워도 제목이나 낱말이 카드 밖으로 잘리지 않게 (필요할 때만 끊어 줄바꿈) */
 .card-title,.card-area,.art-name,.art-meta,.art-no,.room-title,.room-tag,.room-sub,.room-step,.room-desc,
 .view-title,.view-lead,.rooms-intro,.guide-foot,.detail-title,.detail-artist,.photo-note,.meta-row dd,
-.prose,.msg,.msg-who,.pager-name,.pager-dir,.footnote,.pv-tag,.chip,.sec-title,.sec-sub,.search-status,
-.player-title,.player-dur,.player-note,.empty span,.empty strong,.jump-btn,.seg-btn,.soon-badge,
+.prose,.pager-name,.pager-dir,.footnote,.pv-tag,.chip,.search-status,
+.player-title,.player-dur,.player-note,.empty span,.empty strong,.seg-btn,.soon-badge,
 .zone-kicker,.zone-title,.zone-sub,.zone-count,.zf-btn,.hl-chip,.hl-label,.room-count,.zone-go span,
 .tab-cue-text strong,.tab-cue-text span,.cue-btn,.flow-step,.eyebrow{overflow-wrap:anywhere}
 
 /* ---------- 공간 선택 3개 버튼 ---------- */
-.hall-btn{gap:4px;padding:5px 4px;font-size:14.5px}
+.hall-btn{gap:4px;padding:5px 6px;font-size:14.5px}
 .hall-btn svg{width:16px;height:16px}
+@media (max-width:380px){
+  .hall-btn{gap:4px;padding:5px 4px;font-size:13.5px}
+  .hall-btn svg{width:15px;height:15px}
+}
 
 /* ---------- 상세 화면 사진 갤러리 (여러 장) ---------- */
 .gal-nav{
@@ -1094,7 +1032,6 @@ body.fs-xl .cue-btn{align-self:stretch}
   .meta{grid-template-columns:repeat(4,minmax(0,1fr))}
   .meta-row{padding:12px 15px}
   .prose{font-size:calc(17px * var(--fs))}
-  .msg{font-size:calc(16px * var(--fs));max-width:85%}
 }
 @media (max-width:359px){
   .grid{gap:10px}
@@ -1106,7 +1043,7 @@ body.fs-xl .cue-btn{align-self:stretch}
   .brand-badge{padding:4px 10px 4px 8px}
   .brand-name{font-size:15px}
   .brand-sub{font-size:11px}
-  .hall-btn{font-size:14px;padding:5px 6px}
+  .hall-btn{font-size:13px;padding:5px 4px;gap:4px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none !important;animation:none !important}
@@ -1135,7 +1072,7 @@ body.fs-xl .cue-btn{align-self:stretch}
     <span class="brand-sep" aria-hidden="true"></span>
     <div class="brand-text">
       <span class="brand-name">옛터박물관 도슨트</span>
-      <span class="brand-sub">옛터아트홀 · 대감집 · 제2전시실</span>
+      <span class="brand-sub">옛터아트홀 · 조선 전통 한옥 · 제2전시실</span>
     </div>
   </div>
   <div class="controls">
@@ -1147,7 +1084,7 @@ body.fs-xl .cue-btn{align-self:stretch}
         </button>
         <button class="hall-btn" type="button" data-hall="daegam" aria-pressed="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M5 20V9.5L12 5l7 4.5V20"/><path d="M9.5 20v-6h5v6"/></svg>
-          <span>대감집</span>
+          <span>조선 전통 한옥</span>
         </button>
         <button class="hall-btn" type="button" data-hall="second" aria-pressed="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M6 20V4h13v16"/><path d="M13.5 12h.01"/></svg>
@@ -1350,25 +1287,6 @@ body.fs-xl .cue-btn{align-self:stretch}
         <div class="prose prose-easy" id="dEasy" role="tabpanel" aria-labelledby="segEasy" hidden></div>
       </section>
 
-      <section class="ask" aria-labelledby="askTitle">
-        <h3 class="sec-title" id="askTitle">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M20 15a2 2 0 0 1-2 2H9l-4 3v-3H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/>
-            <path d="M8.5 9.5h7M8.5 12.5h4.5"/>
-          </svg>
-          AI 도슨트에게 물어보기
-        </h3>
-        <p class="sec-sub">궁금한 점을 눌러 보거나 직접 입력해 보세요.</p>
-        <div class="chat" id="chatLog" aria-live="polite"></div>
-        <div class="ask-chips" id="chipRow"></div>
-        <form class="ask-form" id="askForm" autocomplete="off">
-          <input class="ask-input" id="askInput" type="text" maxlength="120" enterkeyhint="send" placeholder="예: 이 작품은 무슨 뜻인가요?" aria-label="도슨트에게 질문 입력">
-          <button class="send-btn" type="submit" id="sendBtn" aria-label="질문 보내기">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></svg>
-          </button>
-        </form>
-      </section>
-
       <nav class="pager" aria-label="이전 다음 작품">
         <button type="button" class="pager-btn prev" id="pagerPrev">
           <span class="pager-dir">
@@ -1424,7 +1342,7 @@ body.fs-xl .cue-btn{align-self:stretch}
 (function(){
   'use strict';
 
-  /* ============ 데이터 (v4: 성혈석 · 옹기수장고 · 옛터아트홀 · 대감집 · 제2전시실 토기수장고) ============ */
+  /* ============ 데이터 (v4: 성혈석 · 옹기수장고 · 옛터아트홀 · 조선 전통 한옥 · 제2전시실 토기수장고) ============ */
     var IMG = Object.assign({}, window.IMG_ARTHALL || {}, window.IMG_DAEGAM || {}, window.IMG_HALL2 || {}, window.IMG_ONGGI || {});
   var YD = window.YETTER_DATA || {};
   var HALL_META = YD.hallMeta || {};
@@ -1452,8 +1370,6 @@ body.fs-xl .cue-btn{align-self:stretch}
       a.imgS = (a.img_keys && a.img_keys.length) ? IMG[a.img_keys[0]] : '';
       a.img = a.imgS;
       a.alt = a.alt || '';
-      a.chips = a.qa.filter(function(e){ return !!e.q; }).slice(0,3);
-      a.greeting = '안녕하세요! ' + noBeon(a) + ' ' + a.title + '의 도슨트입니다. 궁금한 점을 눌러 보거나 직접 입력해 보세요.';
     });
   });
   function refreshZones(){
@@ -1898,230 +1814,6 @@ body.fs-xl .cue-btn{align-self:stretch}
     b.addEventListener('click', function(){ setMode(b.getAttribute('data-mode')); });
   });
 
-  /* ============ AI 도슨트 (100% 로컬 매칭) ============ */
-  var GLOBAL_INTENTS = [
-    {
-      k: ['안녕', '반가', '하이', '헬로'],
-      a: function(arc){ return '안녕하세요! ' + noBeon(arc) + ' ' + arc.title + '의 도슨트입니다. 작품에 대해 궁금한 점이 있으면 편하게 물어보세요.'; }
-    },
-    {
-      k: ['고마', '감사', '땡큐'],
-      a: function(){ return '천천히 둘러보세요. 더 궁금한 점이 있으면 언제든 다시 물어봐 주세요.'; }
-    },
-    {
-      k: ['도움', '질문 어떻게', '뭐 물어', '어떻게 물어', '사용법', '기능', '뭘 물어'],
-      a: function(){ return '작품의 뜻, 작가, 재질, 어디에 있는지 같은 걸 물어보실 수 있어요. 아래 추천 질문을 눌러도 바로 답해 드려요.'; }
-    },
-    {
-      k: ['음성', '나레이션', '재생', '듣기', '들려', '들어 보', '들어보'],
-      a: function(arc){ return '위의 음성 도슨트에서 재생 버튼을 누르면 약 ' + arc.sec + '초 분량의 해설을 들을 수 있어요. 1.25배속으로도 들을 수 있습니다.'; }
-    },
-    {
-      k: ['쉽게 설명', '쉽게 해설', '어린이 해설', '아이 해설', '쉬운 말', '짧게 설명', '초등'],
-      action: 'easy',
-      a: function(){ return '네, 어린이·쉬운 해설로 바꿔 드렸어요. 아래 내용을 읽어 보세요.'; }
-    },
-    {
-      k: ['사진', '촬영', '찍어', '찍을'],
-      a: function(){ return '촬영 가능 여부는 현장 안내를 따라 주세요. 플래시는 작품에 좋지 않으니 삼가 주시면 좋아요.'; }
-    },
-    {
-      k: ['화장실', '주차', '입장료', '관람 시간', '관람시간', '몇 시', '매점', '식당', '와이파이'],
-      a: function(arc){ return '관람 시간과 편의시설은 안내데스크에 문의해 주세요. 이 항목은 ' + arc.area + '에 있습니다.'; }
-    },
-    {
-      k: ['옛터아트홀 소개', '아트홀 소개', '아트홀은', '아트홀이란', '갤러리 소개', '갤러리란'],
-      a: function(){ return '옛터아트홀은 조선시대부터 근현대까지의 서예와 그림을 모은 갤러리예요. 문을 열고 들어서면 맨 먼저 입구의 성혈석과 오픈형 옹기수장고가 있고, 관장님 말씀 「오래된 약속」과 100점이 넘는 옹기가 테마별로 진열되어 있어요. 그다음 1홀은 01번 김돈희 글씨부터 17번 송성용 전서까지, 2홀은 18번 이응노부터 34번 손재형 「정관만물」과 41번 「기취여란」까지, 이어서 복도에 35번 「만오당」부터 39번 디오라마 「향원」, 44번 한지 고무신 「내가 걸어온 길」, 문 밖 통로에 40번 오징어잡이 배가 있어요. 성혈석에서 시작해 옹기수장고 테마, 번호 순서대로 보시면 돼요.'; }
-    },
-    {
-      k: ['대감집 소개', '대감집은', '대감집이', '한옥 재현', '한옥재현'],
-      a: function(){ return '대감집은 제2전시실 안에 조성한 조선 전통 한옥 재현 공간이에요. 대문 안으로 들어서면 행랑채 손님방에서 시작해 사랑채, 대청마루, 안채, 아씨방·도련님방, 부엌, 하인방을 지나 곳간까지 열 개 공간을 한 바퀴 돌게 돼요. 화면 위쪽의 대감집 버튼을 누르면 바로 보실 수 있어요.'; }
-    },
-    {
-      k: ['제2전시실 소개', '제2전시실은', '제2전시실이', '제2전시실 어디', '2전시실'],
-      a: function(){ return '제2전시실은 옛터아트홀 복도 끝 문을 열고 나가 오징어잡이 배가 있는 문 밖 통로를 지나, 다음 문을 열면 나오는 두 번째 전시실이에요. 들어서면 맨 먼저 오픈형 토기수장고가 있고, 이어서 문방사우, 떡살, 고려청자·분청사기·백자가 놓여 있어요. 토기수장고 테마 13개와 쇼케이스 14개, 모두 27개 항목이 있어요. 화면 위쪽의 제2전시실 버튼을 누르면 바로 보실 수 있어요.'; }
-    },
-    {
-      k: ['옹기수장고 소개', '옹기수장고는', '옹기 수장고', '수장고 소개', '수장고는', '오픈형 옹기수장고', '옹기 소개', '옹기란', '옹기들이', '옹기 유물'],
-      a: function(){ return '옛터아트홀에 들어서면 맨 먼저 나오는 오픈형 옹기수장고에는 옹기가 100점이 넘게 있어요. 관장님 말씀 「오래된 약속」 편지와 함께 수장고 전경, 살림 그릇, 초병, 술·간장을 담던 병, 약탕기와 소주독, 낙지잡이단지와 옹기 굴뚝, 젓조쟁이, 소줏고리와 옹기 장군을 테마로 나누어 소개합니다. 화면 위쪽의 옹기수장고 구역을 누르면 바로 보실 수 있어요.'; }
-    },
-    {
-      k: ['별표', '추천 작품', '꼭 봐야', '하이라이트', '주요 작품', '먼저 봐', '추천해'],
-      a: function(arc){
-        var st = DATA[arc.hall].filter(function(a){ return a.star; });
-        if(!st.length) return '이 공간에는 따로 별표 추천 표시를 해 두지 않았어요. 번호 순서대로 보시면 좋습니다.';
-        return '★ 표시된 추천은 ' + st.map(function(a){ return noBeon(a) + ' ' + a.title; }).join(', ') + ' 등 ' + st.length + hallUnit(arc.hall) + '이에요. 시간이 짧으시면 이 항목들부터 보셔도 좋습니다.';
-      }
-    },
-    {
-      k: ['다음 작품', '다른 작품', '추천', '뭐 볼', '볼만한', '더 볼', '구경할', '뭐가 있'],
-      a: function(arc){
-        var list = DATA[arc.hall];
-        var idx = list.indexOf(arc);
-        var next = list[(idx + 1) % list.length];
-        var same = list.filter(function(a){ return a.zone === arc.zone && a !== arc; });
-        var t = '';
-        if(same.length){
-          t += '같은 구역에 ' + same.map(function(a){ return noBeon(a) + ' ' + withIga(a.title); }).join(', ') + ' 있어요. ';
-        }
-        t += '다음 순서인 ' + noBeon(next) + ' ' + next.title + '도 들어 보세요. 아래 이전·다음 버튼으로 바로 이동할 수 있어요.';
-        return t;
-      }
-    }
-  ];
-
-  function withIga(word){
-    var c = word.charCodeAt(word.length - 1);
-    if(c < 0xAC00 || c > 0xD7A3) return word + '가';
-    return word + ((c - 0xAC00) % 28 > 0 ? '이' : '가');
-  }
-  function normQuery(raw){
-    var q1 = String(raw || '').toLowerCase()
-      .replace(/[?!.,~'"()\[\]{}·…:;\/\\‘’“”]/g, ' ')
-      .replace(/\s+/g, ' ').trim();
-    var q2 = q1.replace(/\s+/g, '');
-    return {q1:q1, q2:q2};
-  }
-  function hasKeyword(q1, q2, k){
-    var kl = String(k).toLowerCase();
-    var kn = kl.replace(/\s+/g, '');
-    if(!kn) return false;
-    return q2.indexOf(kn) !== -1 || (kl.indexOf(' ') !== -1 && q1.indexOf(kl) !== -1);
-  }
-  function scoreEntry(entry, q1, q2){
-    var sc = 0;
-    for(var i = 0; i < entry.k.length; i++){
-      var k = entry.k[i];
-      if(hasKeyword(q1, q2, k)){
-        sc += k.replace(/\s+/g, '').length + 1;
-      }
-    }
-    return sc;
-  }
-
-  function normText(s){
-    return String(s || '').toLowerCase()
-      .replace(/[?!.,~'"()\[\]{}·…:;\/\\‘’“”]/g, ' ')
-      .replace(/\s+/g, ' ').trim();
-  }
-  function answerQuery(arc, raw){
-    var n = normQuery(raw);
-    var q1 = n.q1, q2 = n.q2;
-    if(!q2) return {text:arc.greeting};
-
-    /* 0) 이 작품의 추천 질문과 같거나 거의 같은 질문이면 그 답을 바로 돌려줌 */
-    for(var e = 0; e < arc.qa.length; e++){
-      var eq = arc.qa[e].q;
-      if(!eq) continue;
-      var en2 = normText(eq).replace(/\s+/g, '');
-      if(q2 === en2 || (q2.length >= 4 && (en2.indexOf(q2) !== -1 || q2.indexOf(en2) !== -1))){
-        return {text: arc.qa[e].a};
-      }
-    }
-
-    /* 1) 인사·사용법·음성·추천 등 공통 의도 */
-    for(var g = 0; g < GLOBAL_INTENTS.length; g++){
-      var gi = GLOBAL_INTENTS[g];
-      for(var j = 0; j < gi.k.length; j++){
-        if(hasKeyword(q1, q2, gi.k[j])){
-          return {text: gi.a(arc), action: gi.action || null};
-        }
-      }
-    }
-
-    /* 2) 다른 작품 이야기가 먼저 나오면 그 작품으로 안내 + 이동 버튼 */
-    var curCore = arc.core.some(function(c){ return hasKeyword(q1, q2, c); });
-    if(!curCore){
-      for(var o = 0; o < ALL_ITEMS.length; o++){
-        var other = ALL_ITEMS[o];
-        if(other === arc) continue;
-        var hit = other.core.some(function(c){ return hasKeyword(q1, q2, c); });
-        if(hit){
-          return {
-            text: '그건 ' + other.area + '에 있는 ' + noBeon(other) + ' ' + other.title + '입니다. ' + other.short + ' 아래 버튼을 누르면 바로 이동해 드려요.',
-            jump: other.id
-          };
-        }
-      }
-    }
-
-    /* 3) 현재 작품 지식 매칭 */
-    var best = null, bestScore = 0;
-    for(var i = 0; i < arc.qa.length; i++){
-      var s = scoreEntry(arc.qa[i], q1, q2);
-      if(s > bestScore){ bestScore = s; best = arc.qa[i]; }
-    }
-    var threshold = q2.length <= 2 ? 2 : (q2.length <= 8 ? 3 : 4);
-    if(best && bestScore >= threshold){
-      return {text: best.a};
-    }
-
-    /* 4) 자연스러운 도슨트 톤의 안내 */
-    var samples = arc.chips.map(function(c){ return '“' + c.q.replace(/\?$/, '') + '”'; }).join(', ');
-    return {text: '음, 그 질문은 제가 아직 잘 모르겠어요. ' + arc.title + '에 대해선 ' + samples + ' 같은 걸 물어봐 주시면 자세히 알려 드릴게요.'};
-  }
-
-  var chatLog = $('#chatLog');
-  var chipRow = $('#chipRow');
-  var askForm = $('#askForm');
-  var askInput = $('#askInput');
-
-  function addMsg(kind, text, opts){
-    opts = opts || {};
-    var div = document.createElement('div');
-    div.className = 'msg msg-' + kind;
-    if(kind === 'docent'){
-      var who = document.createElement('span');
-      who.className = 'msg-who';
-      who.textContent = '도슨트';
-      div.appendChild(who);
-    }
-    var body = document.createElement('span');
-    body.className = 'msg-text';
-    body.textContent = text;
-    div.appendChild(body);
-    if(opts.jump && byId[opts.jump]){
-      var jb = document.createElement('button');
-      jb.type = 'button';
-      jb.className = 'jump-btn';
-      jb.setAttribute('data-open', opts.jump);
-      jb.innerHTML = byId[opts.jump].no + '번 ' + byId[opts.jump].title + ' 보러 가기' + SVG.chev;
-      div.appendChild(jb);
-    }
-    chatLog.appendChild(div);
-    if(div.scrollIntoView){
-      try { div.scrollIntoView({block:'nearest', behavior:'smooth'}); } catch(err){ div.scrollIntoView(false); }
-    }
-    return div;
-  }
-
-  function ask(text){
-    var q = String(text || '').trim();
-    if(!q || !current) return;
-    addMsg('user', q);
-    var res = answerQuery(current, q);
-    if(res.action === 'easy') setMode('easy');
-    addMsg('docent', res.text, res.jump ? {jump:res.jump} : {});
-  }
-
-  askForm.addEventListener('submit', function(e){
-    e.preventDefault();
-    var v = askInput.value.trim();
-    if(!v) return;
-    askInput.value = '';
-    ask(v);
-  });
-
-  chipRow.addEventListener('click', function(e){
-    var chip = e.target.closest('[data-chip]');
-    if(!chip || !current) return;
-    var idx = parseInt(chip.getAttribute('data-chip'), 10);
-    var entry = current.chips[idx];
-    if(!entry) return;
-    addMsg('user', entry.q);
-    addMsg('docent', entry.a);
-  });
-
   /* ============ 상세 사진 갤러리 (여러 장) ============ */
   var galList = [];
   var galIdx = 0;
@@ -2185,7 +1877,7 @@ body.fs-xl .cue-btn{align-self:stretch}
   galPrev.addEventListener('click', function(e){ e.stopPropagation(); setGallery(galIdx - 1); });
   galNext.addEventListener('click', function(e){ e.stopPropagation(); setGallery(galIdx + 1); });
 
-  /* ============ 옹기 테마 수록 유물 · 대감집 '이 공간에 있는 물건' 목록 ============ */
+  /* ============ 옹기 테마 수록 유물 · 조선 전통 한옥 '이 공간에 있는 물건' 목록 ============ */
   function relicBoxHtml(arc){
     if(!arc.relics || !arc.relics.length) return '';
     var isRoom = arc.hall === 'daegam';
@@ -2200,7 +1892,7 @@ body.fs-xl .cue-btn{align-self:stretch}
     }).join('');
     return '<div class="relic-box">' +
       '<h4>' + (isRoom ? '이 공간에 있는 물건' : '수록 유물') + '<small>' + arc.relics.length + (isRoom ? '가지' : '점') + '</small></h4>' +
-      '<p class="relic-sub">' + (isRoom ? '대감집 한옥 재현 공간에 실제로 놓여 있는 현판과 생활용품을 정리했습니다.' : '유물번호·크기·구조와 특징은 유물대장 (옹기)를 따랐습니다. 크기 단위는 cm입니다.') + '</p>' +
+      '<p class="relic-sub">' + (isRoom ? '조선 전통 한옥 공간에 실제로 놓여 있는 현판과 생활용품을 정리했습니다.' : '유물번호·크기·구조와 특징은 유물대장 (옹기)를 따랐습니다. 크기 단위는 cm입니다.') + '</p>' +
       '<ul class="relic-list">' + rows + '</ul>' +
     '</div>';
   }
@@ -2281,16 +1973,6 @@ body.fs-xl .cue-btn{align-self:stretch}
     $('#dGeneral').innerHTML = arc.general.map(function(p){ return '<p>' + esc(p) + '</p>'; }).join('') + relicBoxHtml(arc);
     $('#dEasy').innerHTML = arc.easy.map(function(p){ return '<p>' + esc(p) + '</p>'; }).join('');
     setMode('general');
-
-    /* 추천 질문 칩 */
-    chipRow.innerHTML = arc.chips.map(function(c, i){
-      return '<button class="chip" type="button" data-chip="' + i + '">' + esc(c.q) + '</button>';
-    }).join('');
-
-    /* 대화 초기화 */
-    chatLog.innerHTML = '';
-    askInput.value = '';
-    addMsg('docent', arc.greeting);
 
     /* 이전·다음 항목 (같은 공간 안에서) */
     var prev = list[(idx - 1 + list.length) % list.length];
