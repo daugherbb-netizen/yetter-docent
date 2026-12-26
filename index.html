@@ -1063,6 +1063,7 @@ body.fs-xl .cue-btn{align-self:stretch}
 .relic-feat{margin:4px 0 0;font-size:calc(13.5px * var(--fs));line-height:1.62;color:var(--text-2);word-break:keep-all;overflow-wrap:anywhere}
 @media (max-width:420px){.relic-size{margin-left:0;flex-basis:100%;white-space:normal}}
 </style>
+<script data-goatcounter="https://yetter-docent.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 
@@ -1354,6 +1355,14 @@ body.fs-xl .cue-btn{align-self:stretch}
   var $ = function(sel, root){ return (root||document).querySelector(sel); };
   /* 작품 번호는 '01번', 옹기 테마는 '옹기 1' 처럼 이미 번호가 붙어 있음 */
   function noBeon(a){ return /^[0-9]/.test(a.no) ? a.no + '번' : a.no; }
+  /* 방문 통계(GoatCounter) 이벤트 — 스크립트가 없으면 조용히 넘어감 */
+  function trackHit(path, title){
+    try{
+      if(window.goatcounter && typeof window.goatcounter.count === 'function'){
+        window.goatcounter.count({ path: path, title: title, event: true });
+      }
+    }catch(err){}
+  }
   var $$ = function(sel, root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); };
   var byId = {};
   var ALL_ITEMS = [];
@@ -1664,7 +1673,11 @@ body.fs-xl .cue-btn{align-self:stretch}
     window.scrollTo(0, 0);
   }
   $$('.tab').forEach(function(b){
-    b.addEventListener('click', function(){ setTab(b.getAttribute('data-tab')); });
+    b.addEventListener('click', function(){
+      var tab = b.getAttribute('data-tab');
+      if(tab !== currentTab) trackHit('tab-' + tab, '탭 · ' + (b.textContent || '').trim());
+      setTab(tab);
+    });
     b.addEventListener('keydown', function(e){
       if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
         var tabs = $$('.tab');
@@ -1676,7 +1689,12 @@ body.fs-xl .cue-btn{align-self:stretch}
     });
   });
   $$('.hall-btn').forEach(function(b){
-    b.addEventListener('click', function(){ setHall(b.getAttribute('data-hall')); });
+    b.addEventListener('click', function(){
+      var h = b.getAttribute('data-hall');
+      var changed = h !== hall;
+      setHall(h);
+      if(changed) trackHit('hall-' + h, '전시실 · ' + ((HALL_META[h] || {}).label || h));
+    });
   });
 
   /* 구역 필터 · 전시실 탭의 구역 카드 → 가이드 탭(구역 필터) 이동 */
@@ -1996,6 +2014,7 @@ body.fs-xl .cue-btn{align-self:stretch}
     } catch(err){}
     detail.setAttribute('aria-hidden', 'false');
     document.body.classList.add('no-scroll');
+    trackHit('artwork-' + arc.id, '작품 · ' + noBeon(arc) + ' ' + arc.title);
     window.setTimeout(function(){
       try { backBtn.focus({preventScroll:true}); } catch(err){ backBtn.focus(); }
     }, 80);
