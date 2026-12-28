@@ -1761,6 +1761,28 @@ body.fs-xl .cue-btn{align-self:stretch}
       try { audio.currentTime = t0; } catch(err){}
     }
   });
+  /* v4.13: 항목 끝(curA1)에서 즉시 멈추게 — timeupdate는 약 0.27초 간격이라
+     끝을 지나 스프라이트의 항목 사이 무음(0.42초)까지 더 재생되던 것을 30ms 감시 타이머로 막는다 */
+  var endWatch = null;
+  function stopAtItemEnd(){
+    if(!current || audio.paused) return false;
+    var len = curLen();
+    if(len <= 0) return false;
+    if(audio.currentTime >= curA1 - 0.02){
+      audio.pause();
+      try { audio.currentTime = curA1; } catch(err){}
+      setSeekPct(100);
+      tCur.textContent = fmtTime(len);
+      return true;
+    }
+    return false;
+  }
+  function endWatchStart(){
+    if(endWatch === null){ endWatch = setInterval(stopAtItemEnd, 30); }
+  }
+  function endWatchStop(){
+    if(endWatch !== null){ clearInterval(endWatch); endWatch = null; }
+  }
   audio.addEventListener('timeupdate', function(){
     if(!current) return;
     var len = curLen();
@@ -1770,21 +1792,17 @@ body.fs-xl .cue-btn{align-self:stretch}
     if(rel > len) rel = len;
     tCur.textContent = fmtTime(rel);
     setSeekPct(rel / len * 100);
-    if(rel >= len - 0.04 && !audio.paused){
-      audio.pause();
-      try { audio.currentTime = curA1; } catch(err){}
-      setSeekPct(100);
-      tCur.textContent = fmtTime(len);
-    }
+    stopAtItemEnd();
   });
-  audio.addEventListener('play', function(){ setPlaying(true); });
-  audio.addEventListener('pause', function(){ setPlaying(false); });
+  audio.addEventListener('play', function(){ setPlaying(true); endWatchStart(); });
+  audio.addEventListener('pause', function(){ setPlaying(false); endWatchStop(); });
   audio.addEventListener('ended', function(){
+    endWatchStop();
     setPlaying(false);
     setSeekPct(100);
     tCur.textContent = fmtTime(curLen());
   });
-  audio.addEventListener('error', function(){ playerNote.hidden = false; setPlaying(false); });
+  audio.addEventListener('error', function(){ endWatchStop(); playerNote.hidden = false; setPlaying(false); });
 
   playBtn.addEventListener('click', function(){
     if(!current) return;
